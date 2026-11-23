@@ -101,11 +101,6 @@ const departments: Department[] = [
         role: "Sales Executive",
         focus: "Sales growth",
       },
-      // {
-      //   name: "Jeffrey Ibeneme",
-      //   role: "Sales Executive",
-      //   focus: "Sales growth",
-      // },
     ],
   },
   {
@@ -212,12 +207,14 @@ export default function People() {
 
   return (
     <main className="min-h-screen overflow-x-clip bg-neutral-50 text-neutral-900">
+      {/* Hero Section */}
       <section className="px-6 pt-32 sm:pt-40">
         <div className="mx-auto max-w-6xl">
           <h1 className="max-w-5xl font-serif text-5xl font-light leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">
             <motion.span {...reveal({ x: -80, delay: 0.1 })} className="block">
               Great things are
             </motion.span>
+
             <motion.span
               {...reveal({ x: -80, delay: 0.45 })}
               className="block text-neutral-400"
@@ -228,6 +225,7 @@ export default function People() {
         </div>
       </section>
 
+      {/* Our People Section */}
       <section id="our-people" className="px-6 py-20 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="mb-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
@@ -237,6 +235,7 @@ export default function People() {
               </h2>
             </motion.div>
 
+            {/* Department Filters */}
             <motion.div
               {...reveal({ x: 60, delay: 0.2 })}
               role="tablist"
@@ -257,7 +256,7 @@ export default function People() {
                     }`}
                   >
                     {name}
-                    {/* underline glides between tabs */}
+
                     {active === name && (
                       <motion.span
                         layoutId="people-tab-underline"
@@ -283,31 +282,37 @@ export default function People() {
               initial={reduce ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, y: -24 }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
+              transition={{
+                duration: 0.45,
+                ease: "easeOut",
+              }}
               className="space-y-16 sm:space-y-24"
             >
               {visible.map((department) => (
                 <div
                   key={department.name}
-                  className="relative grid gap-8 pt-8 md:grid-cols-[1fr_2fr] md:gap-12"
+                  className="relative grid min-w-0 gap-8 pt-8 md:grid-cols-[1fr_2fr] md:gap-12"
                 >
-                  {/* top rule draws in from the left */}
+                  {/* Top Divider */}
                   <motion.span
                     aria-hidden
                     initial={reduce ? false : { scaleX: 0 }}
                     whileInView={{ scaleX: 1 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 1.4, ease: EASE }}
+                    transition={{
+                      duration: 1.4,
+                      ease: EASE,
+                    }}
                     className="absolute inset-x-0 top-0 h-px origin-left bg-neutral-200"
                   />
 
                   {/* Department Information */}
                   <motion.div
                     {...reveal({ x: -60 })}
-                    className="md:sticky md:top-24 md:self-start"
+                    className="min-w-0 md:sticky md:top-24 md:self-start"
                   >
                     <div className="flex items-center gap-3">
-                      <h3 className="font-serif text-3xl font-light sm:text-4xl">
+                      <h3 className="break-words font-serif text-3xl font-light sm:text-4xl">
                         {department.name}
                       </h3>
                     </div>
@@ -318,25 +323,29 @@ export default function People() {
                   </motion.div>
 
                   {/* Employees */}
-                  <ul>
+                  <ul className="min-w-0">
                     {department.people.map((person, index) => (
                       <motion.li
                         key={`${department.name}-${person.name}`}
-                        {...reveal({ x: 60, delay: 0.15 + index * 0.15 })}
-                        className="group relative -mx-4 grid grid-cols-[2rem_1fr] items-baseline gap-x-4 border-b border-neutral-200 px-4 py-6 transition-colors duration-300 hover:bg-[#091e3b] hover:text-white sm:grid-cols-[2rem_1.4fr_1fr_1.5rem] sm:py-7"
+                        {...reveal({
+                          x: 60,
+                          delay: 0.15 + index * 0.15,
+                        })}
+                        className="group relative -mx-4 grid min-w-0 grid-cols-1 gap-x-4 border-b border-neutral-200 px-4 py-6 transition-colors duration-300 hover:bg-[#091e3b] hover:text-white md:grid-cols-[2rem_minmax(0,1.4fr)_minmax(0,1fr)_1.5rem] md:items-baseline md:py-7"
                       >
-                        <div className="transition-transform duration-500 group-hover:translate-x-2 sm:col-span-2">
-                          <p className="font-serif text-2xl sm:text-3xl">
+                        {/* Staff Name & Role */}
+                        <div className="min-w-0 transition-transform duration-500 md:col-span-2 md:group-hover:translate-x-2">
+                          <p className="break-words font-serif text-2xl leading-snug sm:text-3xl">
                             {person.name}
                           </p>
 
-                          <p className="mt-1 text-sm text-neutral-500 transition-colors group-hover:text-white/70">
+                          <p className="mt-1 break-words text-sm leading-relaxed text-neutral-500 transition-colors group-hover:text-white/70">
                             {person.role}
                           </p>
                         </div>
 
-                        {/* Focus */}
-                        <p className="col-start-2 mt-3 text-xs uppercase tracking-widest text-neutral-400 transition-colors group-hover:text-white/60 sm:col-start-auto sm:mt-0 sm:text-right">
+                        {/* Staff Focus */}
+                        <p className="mt-3 min-w-0 break-words text-xs uppercase tracking-widest text-neutral-400 transition-colors group-hover:text-white/60 md:mt-0 md:text-right">
                           {person.focus}
                         </p>
                       </motion.li>
