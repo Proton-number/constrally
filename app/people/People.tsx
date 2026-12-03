@@ -182,179 +182,175 @@ const departments: Department[] = [
 ];
 
 export default function People() {
-  const [active, setActive] = useState<string>("All");
+  const [active, setActive] = useState("All");
   const reduce = useReducedMotion();
 
-  const reveal = ({
-    x = 0,
-    y = 0,
-    delay = 0,
-  }: {
-    x?: number;
-    y?: number;
-    delay?: number;
-  }) => ({
-    initial: reduce ? (false as const) : { opacity: 0, x, y },
-    whileInView: { opacity: 1, x: 0, y: 0 },
-    viewport: { once: true, amount: 0.25 },
-    transition: { duration: 1.1, delay, ease: EASE },
-  });
-
-  const visible =
+  const visibleDepartments =
     active === "All"
       ? departments
       : departments.filter((department) => department.name === active);
 
+  const reveal = (delay = 0) => ({
+    initial: reduce ? (false as const) : { opacity: 0, y: 14 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: {
+      once: true,
+      amount: 0.15,
+    },
+    transition: {
+      duration: reduce ? 0 : 0.5,
+      delay: reduce ? 0 : delay,
+      ease: EASE,
+    },
+  });
+
   return (
     <main className="min-h-screen overflow-x-clip bg-neutral-50 text-neutral-900">
-      {/* Hero Section */}
-      <section className="px-6 pt-32 sm:pt-40">
-        <div className="mx-auto max-w-6xl">
-          <h1 className="max-w-5xl font-serif text-5xl font-light leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">
-            <motion.span {...reveal({ x: -80, delay: 0.1 })} className="block">
-              Great things are
-            </motion.span>
+      {/* HERO SECTION */}
+      <section className="border-b border-neutral-200 px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40 lg:pb-32 lg:pt-44">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-6xl">
+            <h1 className="font-serif text-[clamp(3.4rem,8vw,8rem)] font-light leading-[1.02] tracking-[-0.055em]">
+              <motion.span {...reveal(0.05)} className="block">
+                Great things are
+              </motion.span>
 
-            <motion.span
-              {...reveal({ x: -80, delay: 0.45 })}
-              className="block text-neutral-400"
-            >
-              built by people.
-            </motion.span>
-          </h1>
+              <motion.span {...reveal(0.15)} className="block text-neutral-400">
+                built by people.
+              </motion.span>
+            </h1>
+          </div>
         </div>
       </section>
 
-      {/* Our People Section */}
-      <section id="our-people" className="px-6 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <motion.div {...reveal({ x: -60 })}>
-              <h2 className="font-serif text-4xl font-light sm:text-5xl">
-                Meet our people
-              </h2>
-            </motion.div>
+      {/* PEOPLE DIRECTORY */}
+      <section id="our-people" className="px-5 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid min-w-0 gap-12 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[290px_minmax(0,1fr)] xl:gap-20">
+            {/* DEPARTMENT SIDEBAR */}
+            <aside className="min-w-0 self-start lg:sticky lg:top-28">
+              <motion.div {...reveal()}>
+                <h2 className="font-serif text-4xl font-light leading-tight tracking-[-0.035em] sm:text-5xl">
+                  Meet our
+                  <span className="block text-neutral-400">people</span>
+                </h2>
 
-            {/* Department Filters */}
-            <motion.div
-              {...reveal({ x: 60, delay: 0.2 })}
-              role="tablist"
-              aria-label="Filter by department"
-              className="flex gap-6 overflow-x-auto whitespace-nowrap pb-3 text-xs uppercase tracking-widest scrollbar-hide"
-            >
-              {["All", ...departments.map((department) => department.name)].map(
-                (name) => (
-                  <button
-                    key={name}
-                    role="tab"
-                    aria-selected={active === name}
-                    onClick={() => setActive(name)}
-                    className={`relative shrink-0 pb-1 transition-colors ${
-                      active === name
-                        ? "text-neutral-900"
-                        : "text-neutral-400 hover:text-neutral-700"
-                    }`}
-                  >
-                    {name}
+                <div className="mt-8 hidden h-px bg-neutral-200 lg:block" />
+              </motion.div>
 
-                    {active === name && (
-                      <motion.span
-                        layoutId="people-tab-underline"
-                        aria-hidden
-                        className="absolute inset-x-0 bottom-0 h-px bg-neutral-900"
-                        transition={{
-                          type: "spring",
-                          stiffness: 300,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                  </button>
-                ),
-              )}
-            </motion.div>
-          </div>
+              {/* Department Navigation */}
+              <nav
+                aria-label="Filter by department"
+                className="mt-8 flex min-w-0 gap-2 overflow-x-auto pb-3 lg:mt-9 lg:flex-col lg:overflow-visible lg:pb-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {[
+                  "All",
+                  ...departments.map((department) => department.name),
+                ].map((name) => {
+                  const isActive = active === name;
 
-          {/* Departments */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={active}
-              initial={reduce ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -24 }}
-              transition={{
-                duration: 0.45,
-                ease: "easeOut",
-              }}
-              className="space-y-16 sm:space-y-24"
-            >
-              {visible.map((department) => (
-                <div
-                  key={department.name}
-                  className="relative grid min-w-0 gap-8 pt-8 md:grid-cols-[1fr_2fr] md:gap-12"
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setActive(name)}
+                      aria-pressed={isActive}
+                      className={`shrink-0 rounded-xl border px-5 py-3.5 text-left text-xs font-medium leading-relaxed tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#091e3b] lg:w-full ${
+                        isActive
+                          ? "border-[#091e3b] bg-[#091e3b] text-white"
+                          : "border-neutral-200 bg-white text-neutral-600 hover:border-[#091e3b] hover:bg-[#091e3b] hover:text-white"
+                      }`}
+                    >
+                      {name}
+                    </button>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            {/* RIGHT CONTENT */}
+            <div className="min-w-0">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={active}
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={reduce ? undefined : { opacity: 0 }}
+                  transition={{
+                    duration: reduce ? 0 : 0.25,
+                    ease: EASE,
+                  }}
+                  className="space-y-20 lg:space-y-28"
                 >
-                  {/* Top Divider */}
-                  <motion.span
-                    aria-hidden
-                    initial={reduce ? false : { scaleX: 0 }}
-                    whileInView={{ scaleX: 1 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 1.4,
-                      ease: EASE,
-                    }}
-                    className="absolute inset-x-0 top-0 h-px origin-left bg-neutral-200"
-                  />
+                  {visibleDepartments.map((department) => {
+                    const singlePerson = department.people.length === 1;
 
-                  {/* Department Information */}
-                  <motion.div
-                    {...reveal({ x: -60 })}
-                    className="min-w-0 md:sticky md:top-24 md:self-start"
-                  >
-                    <div className="flex items-center gap-3">
-                      <h3 className="break-words font-serif text-3xl font-light sm:text-4xl">
-                        {department.name}
-                      </h3>
-                    </div>
-
-                    <p className="mt-3 max-w-xs text-sm leading-relaxed text-neutral-500">
-                      {department.description}
-                    </p>
-                  </motion.div>
-
-                  {/* Employees */}
-                  <ul className="min-w-0">
-                    {department.people.map((person, index) => (
-                      <motion.li
-                        key={`${department.name}-${person.name}`}
-                        {...reveal({
-                          x: 60,
-                          delay: 0.15 + index * 0.15,
-                        })}
-                        className="group relative -mx-4 grid min-w-0 grid-cols-1 gap-x-4 border-b border-neutral-200 px-4 py-6 transition-colors duration-300 hover:bg-[#091e3b] hover:text-white md:grid-cols-[2rem_minmax(0,1.4fr)_minmax(0,1fr)_1.5rem] md:items-baseline md:py-7"
+                    return (
+                      <section
+                        key={department.name}
+                        aria-label={department.name}
+                        className="min-w-0"
                       >
-                        {/* Staff Name & Role */}
-                        <div className="min-w-0 transition-transform duration-500 md:col-span-2 md:group-hover:translate-x-2">
-                          <p className="break-words font-serif text-2xl leading-snug sm:text-3xl">
-                            {person.name}
-                          </p>
+                        {/* DEPARTMENT HEADING */}
+                        <motion.div {...reveal()} className="mb-9 sm:mb-11">
+                          <h3 className="max-w-2xl break-words font-serif text-4xl font-light leading-[1.1] tracking-[-0.04em] sm:text-5xl">
+                            {department.name}
+                          </h3>
 
-                          <p className="mt-1 break-words text-sm leading-relaxed text-neutral-500 transition-colors group-hover:text-white/70">
-                            {person.role}
+                          <p className="mt-5 max-w-lg text-sm leading-7 text-neutral-500">
+                            {department.description}
                           </p>
-                        </div>
+                        </motion.div>
 
-                        {/* Staff Focus */}
-                        <p className="mt-3 min-w-0 break-words text-xs uppercase tracking-widest text-neutral-400 transition-colors group-hover:text-white/60 md:mt-0 md:text-right">
-                          {person.focus}
-                        </p>
-                      </motion.li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
+                        {/* EMPLOYEE CARDS */}
+                        <ul className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+                          {department.people.map((person, index) => (
+                            <motion.li
+                              key={`${department.name}-${person.name}`}
+                              {...reveal(Math.min(index * 0.05, 0.15))}
+                              className={`min-w-0 ${
+                                singlePerson ? "md:col-span-2" : ""
+                              }`}
+                            >
+                              <article className="group flex h-full min-h-[260px] min-w-0 flex-col justify-between rounded-[22px] border border-neutral-200 bg-white p-7 transition-colors duration-200 ease-out hover:border-[#091e3b] hover:bg-[#091e3b] sm:min-h-[285px] sm:p-9">
+                                <div className="mt-10">
+                                  <h4
+                                    className={`max-w-xl break-words font-serif font-light leading-[1.15] tracking-[-0.035em] text-neutral-900 transition-colors duration-200 group-hover:text-white ${
+                                      singlePerson
+                                        ? "text-3xl sm:text-4xl"
+                                        : "text-3xl"
+                                    }`}
+                                  >
+                                    {person.name}
+                                  </h4>
+
+                                  <p className="mt-3 break-words text-sm leading-relaxed text-neutral-500 transition-colors duration-200 group-hover:text-white">
+                                    {person.role}
+                                  </p>
+                                </div>
+
+                                {/* STAFF FOCUS */}
+                                <div className="mt-9">
+                                  <div className="mb-5 h-px w-full bg-neutral-200 transition-colors duration-200 group-hover:bg-white/30" />
+
+                                  <p className="break-words text-[11px] font-medium uppercase leading-relaxed tracking-[0.13em] text-neutral-400 transition-colors duration-200 group-hover:text-white">
+                                    {person.focus}
+                                  </p>
+                                </div>
+                              </article>
+                            </motion.li>
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </section>
     </main>
