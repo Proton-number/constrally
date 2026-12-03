@@ -6,7 +6,8 @@ export const metadata: Metadata = {
   description: "Constrally - modern construction solutions and services",
   openGraph: {
     title: "Careers - Constrally",
-    description: "Constrally - modern construction solutions and services",
+    description:
+      "Explore career opportunities at Constrally and build your future with us.",
     url: "https://constrally.com/careers",
     siteName: "Constrally",
     images: [
